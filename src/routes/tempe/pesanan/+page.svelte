@@ -2,7 +2,7 @@
 	import SalesCard from '$lib/components/SalesCard.svelte';
 	import salesData from '$lib/data/sales.json';
 	import { generateCSV, downloadCSV, type PesananRow } from '$lib/utils/csv';
-	import { saveFormState, loadFormState, saveOrder, loadOrders, resetOrders } from '$lib/utils/storage';
+	import { saveFormState, loadFormState, saveOrder, loadOrders, resetOrders, editOrder } from '$lib/utils/storage';
 
 	const activeSales = salesData.sales.filter(s => s.active);
 
@@ -122,13 +122,20 @@
 		saveFormToStorage();
 	}
 
-	function handleEdit(id: string) {
+	async function handleEdit(id: string) {
 		const s = salesState[id];
 		if (!s) return;
 		salesState[id] = { ...s, saved: false, savedAt: '' };
 		const now = new Date();
 		lastUpdated = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
 		saveFormToStorage();
+
+		// Reset GS row to 0 (async, fire-and-forget)
+		if (s.saved) {
+			editOrder(selectedDate, id).catch(err => {
+				console.warn('Gagal reset GS:', err?.message || err);
+			});
+		}
 	}
 
 	async function handleSave(id: string) {

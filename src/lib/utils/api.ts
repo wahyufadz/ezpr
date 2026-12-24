@@ -54,3 +54,14 @@ export async function getOrderDatesApi(): Promise<string[]> {
 	const data = await apiFetch<{ dates: string[] }>('/dates');
 	return data.dates;
 }
+
+/**
+ * Called when user clicks "ubah" — resets GS row values to 0 (async, fire-and-forget)
+ */
+export async function editOrderApi(tanggal: string, id_sales: string): Promise<void> {
+	if (!browser) return;
+	await apiFetch('/edit', {
+		method: 'POST',
+		body: JSON.stringify({ tanggal, id_sales }),
+	});
+}

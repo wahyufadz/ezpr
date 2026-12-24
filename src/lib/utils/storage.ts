@@ -1,6 +1,6 @@
 // Storage helpers: form draft in localStorage, saved orders via API
 import type { PesananRow } from './csv';
-import { saveOrderApi, loadOrdersApi, resetOrdersApi, getOrderDatesApi } from './api';
+import { saveOrderApi, loadOrdersApi, resetOrdersApi, getOrderDatesApi, editOrderApi } from './api';
 
 const FORM_KEY_PREFIX = 'ezpr-form-';
 
@@ -80,4 +80,11 @@ export async function resetOrders(date: string): Promise<void> {
  */
 export async function getOrderDates(): Promise<string[]> {
 	return getOrderDatesApi();
+}
+
+/**
+ * Called when user clicks "ubah" — resets GS row values to 0 (async).
+ */
+export async function editOrder(tanggal: string, id_sales: string): Promise<void> {
+	return editOrderApi(tanggal, id_sales);
 }

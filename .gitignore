@@ -8,3 +8,5 @@ build/
 data/*.db
 data/*.db-shm
 data/*.db-wal
+config/google-credentials.json
+*.bak-*

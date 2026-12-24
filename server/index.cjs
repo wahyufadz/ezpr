@@ -2,6 +2,7 @@
 // Runs alongside LiteSpeed, handles /api/* endpoints
 const http = require('http');
 const { saveOrder, loadOrders, resetOrders, getDates } = require('./db.cjs');
+const { syncAfterSave } = require('./sync-gsheet.cjs');
 
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
@@ -81,6 +82,11 @@ const server = http.createServer(async (req, res) => {
         tempe_hijau: body.tempe_hijau || 0,
         tempe_merah: body.tempe_merah || 0,
         status: body.status || 'pesan'
+      });
+
+      // Sync ke Google Sheets (async, jangan blok response)
+      syncAfterSave().catch(err => {
+        console.error('GSheet sync error:', err.message);
       });
 
       return json(res, 200, { ok: true });
