@@ -12,7 +12,7 @@ const fs = require('fs');
 
 // ── Config ──────────────────────────────────────────────────────────────────
 const CREDENTIALS_PATH = path.join(__dirname, '..', 'config', 'google-credentials.json');
-const SPREADSHEET_ID = '1YxbH9MqEyt0nt6Tll76FrqWISw7jvTJt6xHw0hy79zM';
+const SPREADSHEET_ID = '1Fs9vK7OV1OJ3it4LxCmHxdqaQ7mb_WLQNNwYMH-d9-I';
 const DB_PATH = path.join(__dirname, '..', 'data', 'orders.db');
 
 // Sheet tab name — will be created if doesn't exist
