@@ -54,9 +54,11 @@
 
 	let customNama = $state('');
 	let customAbsensi = $state('');
+	let showCustomPegawai = $state(false);
 	let showCustomPelanggan = $state(false);
 	let customPelangganNama = $state('');
 	let customPelangganTahu = $state('');
+	let showKerusakan = $state(false);
 
 	let savedInfo = $state('');
 	let isSaving = $state(false);
@@ -104,9 +106,11 @@
 		kerusakanKeterangan = '';
 		customNama = '';
 		customAbsensi = '';
+		showCustomPegawai = false;
 		showCustomPelanggan = false;
 		customPelangganNama = '';
 		customPelangganTahu = '';
+		showKerusakan = false;
 		searchSales = '';
 	}
 
@@ -174,6 +178,7 @@
 		absensiKaryawan = [...absensiKaryawan, { nama, absensi: customAbsensi }];
 		customNama = '';
 		customAbsensi = '';
+		showCustomPegawai = false;
 		markDirty();
 		showToast('✅ Pegawai ditambahkan');
 	}
@@ -376,44 +381,54 @@
 				</div>
 
 				<div class="custom-form">
-					<h3>Tambah Pegawai</h3>
-					<div class="field">
-						<label for="custom-pegawai-nama">Nama</label>
-						<input
-							id="custom-pegawai-nama"
-							type="text"
-							class="input"
-							placeholder="Nama pegawai"
-							bind:value={customNama}
-							oninput={markDirty}
-						/>
-					</div>
-					<div class="field">
-						<label>Posisi</label>
-						<div class="option-grid">
-							{#each absensiOptions as opt}
-								<button
-									type="button"
-									class="option-btn"
-									class:active={customAbsensi === opt}
-									onclick={() => {
-										customAbsensi = opt;
-										markDirty();
-									}}
-								>
-									{customAbsensi === opt ? '✅' : ''} {opt.toUpperCase()}
-								</button>
-							{/each}
-						</div>
-					</div>
 					<button
 						type="button"
 						class="btn-add"
-						onclick={tambahPegawai}
-						disabled={!customNama.trim() || !customAbsensi}
+						onclick={() => (showCustomPegawai = !showCustomPegawai)}
 					>
-						+ Tambah Pegawai
+						{showCustomPegawai ? 'Tutup Form' : 'Tambah Pegawai'}
 					</button>
+					{#if showCustomPegawai}
+						<div class="custom-form-body">
+							<div class="field">
+								<label for="custom-pegawai-nama">Nama</label>
+								<input
+									id="custom-pegawai-nama"
+									type="text"
+									class="input"
+									placeholder="Nama pegawai"
+									bind:value={customNama}
+									oninput={markDirty}
+								/>
+							</div>
+							<div class="field">
+								<label>Posisi</label>
+								<div class="option-grid">
+									{#each absensiOptions as opt}
+										<button
+											type="button"
+											class="option-btn"
+											class:active={customAbsensi === opt}
+											onclick={() => {
+												customAbsensi = opt;
+												markDirty();
+											}}
+										>
+											{customAbsensi === opt ? '✅' : ''} {opt.toUpperCase()}
+										</button>
+									{/each}
+								</div>
+							</div>
+							<button
+								type="button"
+								class="btn-add"
+								onclick={tambahPegawai}
+								disabled={!customNama.trim() || !customAbsensi}
+							>
+								+ Tambah Pegawai
+							</button>
+						</div>
+					{/if}
 				</div>
 			{:else if step === 2}
 				<div class="searchbar">
@@ -494,32 +509,44 @@
 					{/if}
 				</div>
 
-				<div class="damage-form">
-					<h3>Pencatatan Kerusakan</h3>
-					<p class="damage-note">Jumlah rusak ikut dihitung dalam total kebutuhan produksi.</p>
-					<div class="field">
-						<label for="tahu-rusak">Rusak</label>
-						<input
-							id="tahu-rusak"
-							type="text"
-							inputmode="numeric"
-							class="input"
-							placeholder="Jumlah tahu rusak"
-							value={kerusakanRusak}
-							oninput={(e) => updateRusak((e.target as HTMLInputElement).value)}
-						/>
-					</div>
-					<div class="field">
-						<label for="tahu-keterangan">Keterangan</label>
-						<input
-							id="tahu-keterangan"
-							type="text"
-							class="input"
-							placeholder="Keterangan"
-							bind:value={kerusakanKeterangan}
-							oninput={markDirty}
-						/>
-					</div>
+				<div class="custom-form">
+					<button
+						type="button"
+						class="btn-add"
+						onclick={() => (showKerusakan = !showKerusakan)}
+					>
+						{showKerusakan ? 'Tutup Form' : 'Pencatatan Kerusakan'}
+					</button>
+					{#if showKerusakan}
+						<div class="custom-form-body">
+							<p class="damage-note">
+								Jumlah rusak ikut dihitung dalam total kebutuhan produksi.
+							</p>
+							<div class="field">
+								<label for="tahu-rusak">Rusak</label>
+								<input
+									id="tahu-rusak"
+									type="text"
+									inputmode="numeric"
+									class="input"
+									placeholder="Jumlah tahu rusak"
+									value={kerusakanRusak}
+									oninput={(e) => updateRusak((e.target as HTMLInputElement).value)}
+								/>
+							</div>
+							<div class="field">
+								<label for="tahu-keterangan">Keterangan</label>
+								<input
+									id="tahu-keterangan"
+									type="text"
+									class="input"
+									placeholder="Keterangan"
+									bind:value={kerusakanKeterangan}
+									oninput={markDirty}
+								/>
+							</div>
+						</div>
+					{/if}
 				</div>
 			{:else}
 				<div class="summary">
@@ -787,21 +814,13 @@
 		color: #666;
 	}
 
-	/* Form custom pegawai / pelanggan & kerusakan */
-	.custom-form,
-	.damage-form {
+	/* Form custom pegawai, pelanggan & kerusakan */
+	.custom-form {
 		margin-top: 1.25rem;
 		padding: 1rem;
 		background: #1e1e1e;
 		border: 1px solid #333;
 		border-radius: 12px;
-	}
-
-	.custom-form h3,
-	.damage-form h3 {
-		font-size: 0.95rem;
-		color: #FF9800;
-		margin-bottom: 0.35rem;
 	}
 
 	.custom-form-body {
